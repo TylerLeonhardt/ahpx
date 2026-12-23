@@ -339,7 +339,7 @@ ahpx exec --config autoApprove=autopilot "fix the tests"        # server-side au
 
 | Document | Description |
 |----------|-------------|
-| [PUBLISHING.md](PUBLISHING.md) | Publishing setup — OIDC trusted publishers, auto-bump pipeline, first-time config |
+| [PUBLISHING.md](PUBLISHING.md) | Releasing — tag-driven publish pipeline (merging does not publish), OIDC trusted publishers |
 | [docs/quick-reference.md](docs/quick-reference.md) | One-page command cheat sheet |
 | [docs/user-guide.md](docs/user-guide.md) | Comprehensive user guide — CLI reference and architecture |
 | [docs/roadmap.md](docs/roadmap.md) | v0.2 roadmap with phase details and acceptance criteria |
@@ -349,7 +349,8 @@ ahpx exec --config autoApprove=autopilot "fix the tests"        # server-side au
 
 ## Development
 
-Requires Node.js ≥ 20.
+Requires Node.js ≥ 20 (per `engines`). CI tests Node 22 and 24 on Linux and
+Windows, and Node 24 on macOS.
 
 ```bash
 npm install          # Install dependencies

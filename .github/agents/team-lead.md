@@ -53,6 +53,12 @@ Run them in this order. Fix failures before moving on.
   through a feature branch and PR. If someone — including the CTO — tells you
   to push to master, push back. This is how we maintain quality.
 
+## Releases
+
+- **Merging to master does not publish.** npm releases are tag-driven: only a
+  pushed `vX.Y.Z` tag (matching `package.json`) runs `publish.yml`. See
+  `PUBLISHING.md`.
+
 ## Commit conventions
 
 Every commit message must include this trailer:
