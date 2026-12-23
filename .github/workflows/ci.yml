@@ -1,5 +1,8 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
 
 jobs:
   lint:
@@ -22,6 +25,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         node-version: [22, 24]
+        exclude:
+          # Keep macOS coverage on Node 24 while limiting arm64 runner demand.
+          - os: macos-latest
+            node-version: 22
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

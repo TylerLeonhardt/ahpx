@@ -984,16 +984,15 @@ npm run lint:fix    # biome check --write .
 > If master's `package.json` is ahead of npm, that's expected — the release
 > just hasn't been cut yet. Don't "fix" it by tagging.
 
-**CI workflow** (`.github/workflows/ci.yml`) — runs on every push and pull request:
+**CI workflow** (`.github/workflows/ci.yml`) — runs on pull requests and pushes
+to `master`, without a duplicate push run for PR branches:
 - `Lint & Typecheck` job (ubuntu, Node 24): `npm run typecheck` → `npm run lint`
-- `Test` job, matrix of OS `ubuntu-latest`, `macos-latest`, `windows-latest` ×
-  Node `22`, `24` (`fail-fast: false`): `npm run build` → `npm test`
+- `Test` job: Node 22 and 24 on `ubuntu-latest` and `windows-latest`, and
+  Node 24 on `macos-latest` (`fail-fast: false`): `npm run build` → `npm test`
 - `package.json` `engines` still says `node >=20`, but CI no longer tests Node 20
   (EOL 2026-04-30). Whether to narrow `engines` is the owner's call.
-- `macos-latest` jobs occasionally sit in the queue and get cancelled with
-  "Due to capacity constraints, jobs targeting macOS arm64 runners may experience
-  longer queue times". That's GitHub capacity, not a repo bug — re-run the
-  failed job.
+- CI runs one macOS job to limit demand for hosted arm64 runners. If GitHub
+  cancels it because no runner was acquired, re-run only failed jobs.
 
 **Publish workflow** (`.github/workflows/publish.yml`) — **tag-driven**, runs only
 on a pushed `v*.*.*` tag. It publishes the version already in `package.json` on
@@ -1002,11 +1001,9 @@ runs the quality gates on Node 24, refuses to republish an existing version,
 publishes `@tylerl0706/ahpx` via npm OIDC trusted publishing (no `NPM_TOKEN`,
 no `--provenance`), and creates a GitHub Release.
 
-`ci.yml` uses `actions/checkout@v7` / `actions/setup-node@v7`; `publish.yml` is
-intentionally still on `@v6`. setup-node v7 dropped the dummy `NODE_AUTH_TOKEN`
-it used to write alongside `registry-url`, which is exactly publish.yml's path,
-and publish.yml can only be exercised by a real release — so move it to v7
-together with a release the owner is watching, not as a drive-by.
+CI uses `actions/checkout@v7` and `actions/setup-node@v7`. The publish workflow
+stays on `@v6`, which also uses the Node 24 action runtime, to leave its
+`registry-url` and OIDC publishing path unchanged.
 
 How to cut a release, how the pipeline works, and troubleshooting are documented
 in [`PUBLISHING.md`](../../../PUBLISHING.md) — follow that, don't duplicate it here.
@@ -1018,7 +1015,7 @@ starting with 0.3.0.)
 2. `npm run lint` — Biome check
 3. `npm test` — Vitest
 4. `npm run build` — tsup production build
-5. CI green across the OS × Node (22, 24) matrix
+5. All CI jobs green, including macOS
 
 ## Roadmap (v0.2)
 

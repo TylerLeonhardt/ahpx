@@ -349,7 +349,8 @@ ahpx exec --config autoApprove=autopilot "fix the tests"        # server-side au
 
 ## Development
 
-Requires Node.js ≥ 20 (per `engines`). CI tests Node 22 and 24.
+Requires Node.js ≥ 20 (per `engines`). CI tests Node 22 and 24 on Linux and
+Windows, and Node 24 on macOS.
 
 ```bash
 npm install          # Install dependencies
