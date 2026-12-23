@@ -1,8 +1,9 @@
 ---
 description: >-
   ahpx codebase architecture — the official-client adapter, session management,
-  prompting system, config, and the official AHP protocol package. Use when
-  implementing features, fixing bugs, or understanding how ahpx works.
+  prompting system, config, the official AHP protocol package, and CI/release
+  (merging does not publish; releases are tag-driven). Use when implementing
+  features, fixing bugs, changing CI, or understanding how ahpx works.
 ---
 
 # ahpx Architecture
@@ -975,29 +976,49 @@ npm run lint:fix    # biome check --write .
 
 **Build output:** Single file `dist/bin.js` with `#!/usr/bin/env node` shebang.
 
-## CI/CD
+## CI/CD and releases
 
-GitHub Actions automates quality enforcement and publishing.
+> **Merging to master does NOT publish.** A release happens only when someone
+> pushes a `vX.Y.Z` tag. **Never create or push a release tag, run
+> `npm publish`, or bump the version without the owner's explicit say-so.**
+> If master's `package.json` is ahead of npm, that's expected — the release
+> just hasn't been cut yet. Don't "fix" it by tagging.
 
 **CI workflow** (`.github/workflows/ci.yml`) — runs on every push and pull request:
-- Node.js matrix: 20, 22
-- Pipeline: typecheck → lint → test → build (sequential, fail-fast)
+- `Lint & Typecheck` job (ubuntu, Node 24): `npm run typecheck` → `npm run lint`
+- `Test` job, matrix of OS `ubuntu-latest`, `macos-latest`, `windows-latest` ×
+  Node `22`, `24` (`fail-fast: false`): `npm run build` → `npm test`
+- `package.json` `engines` still says `node >=20`, but CI no longer tests Node 20
+  (EOL 2026-04-30). Whether to narrow `engines` is the owner's call.
+- `macos-latest` jobs occasionally sit in the queue and get cancelled with
+  "Due to capacity constraints, jobs targeting macOS arm64 runners may experience
+  longer queue times". That's GitHub capacity, not a repo bug — re-run the
+  failed job.
 
-**Publish workflow** (`.github/workflows/publish.yml`) — automatic on push to master:
-- Runs full quality gates: typecheck → lint → test → build
-- Auto-bumps patch version (`npm version patch`), commits, and pushes back to master
-- Skips runs triggered by version-bump commits (`chore: bump version`) to prevent infinite loops
-- Serialized via `concurrency: publish-npm` to avoid race conditions on concurrent merges
-- Publishes with provenance (`--provenance --access public`) for supply chain security
-- Authenticates via OIDC trusted publishers (no `NPM_TOKEN` secret needed)
-- Requires `contents: write` and `id-token: write` permissions
+**Publish workflow** (`.github/workflows/publish.yml`) — **tag-driven**, runs only
+on a pushed `v*.*.*` tag. It publishes the version already in `package.json` on
+the tagged commit (no auto-bump), fails if the tag and `package.json` disagree,
+runs the quality gates on Node 24, refuses to republish an existing version,
+publishes `@tylerl0706/ahpx` via npm OIDC trusted publishing (no `NPM_TOKEN`,
+no `--provenance`), and creates a GitHub Release.
 
-**Quality gates** — all five checks must pass before merge:
+`ci.yml` uses `actions/checkout@v7` / `actions/setup-node@v7`; `publish.yml` is
+intentionally still on `@v6`. setup-node v7 dropped the dummy `NODE_AUTH_TOKEN`
+it used to write alongside `registry-url`, which is exactly publish.yml's path,
+and publish.yml can only be exercised by a real release — so move it to v7
+together with a release the owner is watching, not as a drive-by.
+
+How to cut a release, how the pipeline works, and troubleshooting are documented
+in [`PUBLISHING.md`](../../../PUBLISHING.md) — follow that, don't duplicate it here.
+(The old push-to-master auto-bump pipeline was replaced in commit `29cce51`,
+starting with 0.3.0.)
+
+**Quality gates** — all must pass before merge (run them locally, then CI):
 1. `npm run typecheck` — `tsc --noEmit`
 2. `npm run lint` — Biome check
-3. `npm test` — Vitest (485 tests)
+3. `npm test` — Vitest
 4. `npm run build` — tsup production build
-5. Node.js version matrix (20 + 22)
+5. CI green across the OS × Node (22, 24) matrix
 
 ## Roadmap (v0.2)
 
