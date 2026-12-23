@@ -979,10 +979,9 @@ npm run lint:fix    # biome check --write .
 ## CI/CD and releases
 
 > **Merging to master does NOT publish.** A release happens only when someone
-> pushes a `vX.Y.Z` tag. **Never create or push a release tag, run
-> `npm publish`, or bump the version without the owner's explicit say-so.**
+> pushes a `vX.Y.Z` tag.
 > If master's `package.json` is ahead of npm, that's expected — the release
-> just hasn't been cut yet. Don't "fix" it by tagging.
+> just hasn't been cut yet.
 
 **CI workflow** (`.github/workflows/ci.yml`) — runs on pull requests and pushes
 to `master`, without a duplicate push run for PR branches:
@@ -990,7 +989,7 @@ to `master`, without a duplicate push run for PR branches:
 - `Test` job: Node 22 and 24 on `ubuntu-latest` and `windows-latest`, and
   Node 24 on `macos-latest` (`fail-fast: false`): `npm run build` → `npm test`
 - `package.json` `engines` still says `node >=20`, but CI no longer tests Node 20
-  (EOL 2026-04-30). Whether to narrow `engines` is the owner's call.
+  (EOL 2026-04-30).
 - CI runs one macOS job to limit demand for hosted arm64 runners. If GitHub
   cancels it because no runner was acquired, re-run only failed jobs.
 
